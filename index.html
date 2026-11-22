@@ -3,524 +3,680 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GLX SQUAD · VICE CITY</title>
-
-    <!-- Адаптивная иконка -->
+    <title>GLX SQUAD // HUB</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
 
     <!-- ========================================================= -->
-    <!-- ГЛАВНЫЙ ПЕРЕКЛЮЧАТЕЛЬ ТЕХ. РАБОТ (ВОТ ОН, СРАЗУ ТУТ)      -->
-    <!-- true = сайт закрыт для ВСЕХ (тех. работы)                 -->
-    <!-- false = сайт работает нормально                           -->
+    <!-- ПЕРЕКЛЮЧАТЕЛЬ ТЕХ. РАБОТ (true = закрыто / false = открыто) -->
     <!-- ========================================================= -->
     <script>
-        const SITE_MAINTENANCE = false; 
+        const SITE_MAINTENANCE = false;
         if (SITE_MAINTENANCE) {
-            document.write('<style>#main-content, #canvas-container, #mouse-glow, #vice-grid, #sunset-overlay { display: none !important; } #maintenance-screen { display: flex !important; }</style>');
+            document.documentElement.classList.add('is-maintenance');
         }
     </script>
 
+    <!-- Современные геометрические и моноширинные шрифты -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
     <style>
-        /* --- VICE CITY / GTA 6 PALETTE --- */
+        html.is-maintenance #main-content,
+        html.is-maintenance #canvas-container,
+        html.is-maintenance #ambient-grid,
+        html.is-maintenance #noise-layer {
+            display: none !important;
+        }
+        html.is-maintenance #maintenance-screen {
+            display: flex !important;
+        }
+
         :root {
-            --neon-pink: #ff2a6d;
-            --neon-cyan: #00f0ff;
-            --neon-magenta: #d100d1;
-            --sunset-orange: #ff7b00;
-            --sunset-purple: #7a00ff;
-            --dark-bg: #0a0014;
-            --grid-color: rgba(0, 240, 255, 0.25);
-            --card-bg: rgba(10, 0, 30, 0.75);
+            --bg-primary: #050505;
+            --bg-elevated: rgba(16, 16, 16, 0.72);
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-strong: rgba(255, 255, 255, 0.22);
+            --text-primary: #ffffff;
+            --text-secondary: #8a8a8a;
+            --text-muted: #4a4a4a;
+            --accent-white: #f5f5f5;
         }
 
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Segoe UI', 'Arial Black', Tahoma, Geneva, Verdana, sans-serif;
-            cursor: auto;
         }
 
         body {
-            background-color: var(--dark-bg);
-            color: #fff;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100vh;
             display: flex;
             flex-direction: column;
-            min-height: 100vh;
-            align-items: center;
-            position: relative;
             overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            selection-background-color: #fff;
         }
 
-        /* --- VICE CITY SUNSET OVERLAY (gradient + palm silhouettes) --- */
-        #sunset-overlay {
-            position: fixed;
-            top: 0; left: 0;
-            width: 100vw; height: 100vh;
-            z-index: 0;
-            pointer-events: none;
-            background: linear-gradient(180deg,
-                #0a0014 0%,
-                #1a0033 25%,
-                #4a0066 45%,
-                #b3005e 65%,
-                #ff2a6d 80%,
-                #ff7b00 92%,
-                #ffcc00 100%
-            );
-            opacity: 0.55;
+        ::selection {
+            background: #ffffff;
+            color: #050505;
         }
 
-        /* ========================================================= */
-        /* ПАЛЬМЫ — теперь нормальные: ствол + крона из листьев      */
-        /* ========================================================= */
-        .palm {
-            position: absolute;
-            bottom: 0;
-            z-index: 1;
-            pointer-events: none;
-            opacity: 0.9;
-        }
-        .palm svg {
-            display: block;
-            width: 100%;
-            height: 100%;
-        }
-
-        /* Левая пальма — чуть меньше, наклон вправо */
-        .palm-left {
-            left: 4%;
-            width: 90px;
-            height: 210px;
-            transform-origin: bottom center;
-            transform: rotate(3deg);
-        }
-
-        /* Правая пальма — крупнее, наклон влево */
-        .palm-right {
-            right: 6%;
-            width: 115px;
-            height: 260px;
-            transform-origin: bottom center;
-            transform: rotate(-4deg);
-        }
-
-        /* --- SYNTHWAVE GRID (fixed, behind content) --- */
-        #vice-grid {
-            position: fixed;
-            bottom: 0; left: 0;
-            width: 100vw; height: 40vh;
-            z-index: 0;
-            pointer-events: none;
-            perspective: 300px;
-            overflow: hidden;
-            opacity: 0.4;
-        }
-        #vice-grid .grid-plane {
-            position: absolute;
-            bottom: -20%;
-            left: -50%;
-            width: 200%;
-            height: 100%;
-            background-image:
-                linear-gradient(rgba(0, 240, 255, 0.5) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(0, 240, 255, 0.5) 1px, transparent 1px);
-            background-size: 60px 60px;
-            transform: rotateX(60deg);
-            transform-origin: center bottom;
-            animation: gridScroll 20s linear infinite;
-        }
-        @keyframes gridScroll {
-            0% { transform: rotateX(60deg) translateY(0); }
-            100% { transform: rotateX(60deg) translateY(60px); }
-        }
-
-        /* --- ФОН (Созвездия / частицы) --- */
+        /* --- ФОНОВЫЕ СЛОИ --- */
         #canvas-container {
             position: fixed;
-            top: 0; left: 0;
-            width: 100vw; height: 100vh;
-            z-index: 1;
+            inset: 0;
+            z-index: 0;
             pointer-events: none;
         }
 
-        /* --- СВЕЧЕНИЕ ЗА МЫШКОЙ (neon pink) --- */
-        #mouse-glow {
+        /* Тонкая архитектурная сетка с виньеткой */
+        #ambient-grid {
             position: fixed;
-            width: 600px; height: 600px;
-            background: radial-gradient(circle, rgba(255, 42, 109, 0.15) 0%, rgba(0, 240, 255, 0.08) 40%, rgba(0,0,0,0) 70%);
-            border-radius: 50%;
+            inset: 0;
+            z-index: 1;
             pointer-events: none;
+            background-image: 
+                linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+            background-size: 64px 64px;
+            mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 35%, transparent 100%);
+            -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 35%, transparent 100%);
+        }
+
+        /* Кинематографическое зерно */
+        #noise-layer {
+            position: fixed;
+            inset: 0;
             z-index: 2;
-            transform: translate(-50%, -50%);
-            transition: opacity 0.5s;
-            opacity: 0;
+            pointer-events: none;
+            opacity: 0.032;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
         }
 
         /* --- ЭКРАН ТЕХ. РАБОТ --- */
         #maintenance-screen {
             display: none;
             position: fixed;
-            top: 0; left: 0;
-            width: 100vw; height: 100vh;
-            background-color: #0a0014;
-            z-index: 99999;
+            inset: 0;
+            background: #050505;
+            z-index: 9999;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             text-align: center;
+            padding: 24px;
+        }
+        #maintenance-screen .status-code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            letter-spacing: 0.25em;
+            margin-bottom: 16px;
+            text-transform: uppercase;
         }
         #maintenance-screen h1 {
-            font-size: 4rem;
-            color: var(--neon-pink);
-            text-shadow: 0 0 20px var(--neon-pink), 0 0 60px var(--neon-magenta);
-            margin-bottom: 20px;
-            letter-spacing: 5px;
-            animation: pulse 2s infinite;
+            font-size: clamp(2.2rem, 6vw, 4.5rem);
             font-weight: 900;
+            letter-spacing: -0.03em;
+            color: #fff;
+            margin-bottom: 14px;
         }
-        #maintenance-screen p { color: #aaa; font-size: 1.2rem; letter-spacing: 2px; }
-        @keyframes pulse {
-            0% { opacity: 1; }
-            50% { opacity: 0.4; }
-            100% { opacity: 1; }
+        #maintenance-screen p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            max-width: 420px;
+            line-height: 1.6;
         }
 
-        /* --- ОСНОВНОЙ КОНТЕНТ --- */
+        /* --- ОСНОВНОЙ КОНТЕЙНЕР --- */
         #main-content {
-            width: 100%;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            flex: 1;
             position: relative;
             z-index: 10;
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
         }
 
+        /* --- НАВИГАЦИЯ / HEADER --- */
         header {
             width: 100%;
-            padding: 20px 40px;
+            max-width: 1160px;
+            margin: 0 auto;
+            padding: 28px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
             display: flex;
             align-items: center;
-            gap: 15px;
-            position: relative;
-            z-index: 20;
+            gap: 12px;
+            text-decoration: none;
+            color: #fff;
         }
+
         .logo-img {
-            height: 28px; width: auto;
-            border-radius: 4px;
-            filter: drop-shadow(0 0 8px var(--neon-cyan));
+            height: 26px;
+            width: auto;
+            filter: grayscale(100%) contrast(120%);
         }
+
+        .logo-fallback {
+            width: 26px;
+            height: 26px;
+            border: 1.5px solid #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            font-size: 11px;
+            letter-spacing: -0.5px;
+        }
+
         .logo-text {
-            font-size: 16px;
-            letter-spacing: 4px;
-            font-weight: 900;
-            color: var(--neon-cyan);
-            text-shadow: 0 0 8px var(--neon-cyan), 0 0 20px rgba(0, 240, 255, 0.5);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.22em;
             text-transform: uppercase;
         }
 
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-subtle);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #ffffff;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.9);
+            animation: pulseDot 2.4s infinite ease-in-out;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.35; transform: scale(0.8); }
+        }
+
+        /* --- HERO SECTION --- */
         main {
             width: 100%;
-            max-width: 1200px;
-            padding: 40px 20px;
+            max-width: 1160px;
+            margin: 0 auto;
+            padding: 36px 32px 64px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            flex: 1;
         }
 
-        /* --- HERO TITLE (chrome + neon glitch) --- */
-        .hero-title {
-            font-size: 5.5rem;
-            font-weight: 900;
-            letter-spacing: 8px;
-            text-transform: uppercase;
-            margin-bottom: 10px;
+        .hero {
             text-align: center;
-            position: relative;
-            transition: all 0.2s;
-            color: #fff;
-            background: linear-gradient(180deg, #fff 0%, #ffe0f0 30%, #ff2a6d 60%, #d100d1 100%);
+            max-width: 780px;
+            margin-bottom: 64px;
+            opacity: 0;
+            transform: translateY(18px);
+            animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .hero-eyebrow {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            letter-spacing: 0.32em;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+
+        .hero-title {
+            font-size: clamp(3.4rem, 9vw, 6.8rem);
+            font-weight: 900;
+            letter-spacing: -0.04em;
+            line-height: 0.95;
+            text-transform: uppercase;
+            background: linear-gradient(180deg, #ffffff 0%, #ffffff 48%, #6e6e6e 100%);
             -webkit-background-clip: text;
             background-clip: text;
             -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 0 15px rgba(255, 42, 109, 0.6)) drop-shadow(0 0 40px rgba(0, 240, 255, 0.3));
-        }
-        .hero-title:hover {
-            filter: drop-shadow(3px 0 0 var(--neon-cyan)) drop-shadow(-3px 0 0 var(--neon-pink)) drop-shadow(0 0 30px rgba(255, 42, 109, 0.9));
+            margin-bottom: 22px;
         }
 
-        .hero-subtitle {
-            color: var(--neon-cyan);
-            letter-spacing: 10px;
-            font-size: 0.95rem;
-            margin-bottom: 40px;
-            text-transform: uppercase;
-            text-shadow: 0 0 10px var(--neon-cyan), 0 0 30px rgba(0, 240, 255, 0.4);
-            font-weight: 600;
+        .hero-desc {
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+            line-height: 1.65;
+            font-weight: 400;
+            max-width: 520px;
+            margin: 0 auto;
         }
 
-        .divider {
-            width: 80%;
-            max-width: 1000px;
-            height: 1px;
-            background: linear-gradient(to right, transparent, var(--neon-pink), var(--neon-cyan), var(--neon-pink), transparent);
-            margin-bottom: 60px;
-            box-shadow: 0 0 12px var(--neon-pink);
-        }
-
-        /* --- CARDS (vice city style) --- */
-        .cards-container {
-            display: flex;
-            gap: 35px;
-            justify-content: center;
-            flex-wrap: wrap;
+        /* --- BENTO / SPOTLIGHT CARDS --- */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
             width: 100%;
-            max-width: 950px;
-            margin-bottom: 80px;
+            max-width: 960px;
+            opacity: 0;
+            transform: translateY(24px);
+            animation: fadeUp 0.9s 0.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
 
         .card {
-            background: var(--card-bg);
-            backdrop-filter: blur(8px);
-            border: 1px solid rgba(0, 240, 255, 0.3);
-            border-radius: 16px;
-            padding: 40px 30px;
-            width: 400px;
+            position: relative;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 20px;
+            padding: 36px;
             display: flex;
             flex-direction: column;
-            align-items: center;
-            text-align: center;
-            transition: border-color 0.3s, box-shadow 0.3s, transform 0.1s;
-            transform-style: preserve-3d;
-            will-change: transform;
-            position: relative;
+            justify-content: space-between;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
             overflow: hidden;
+            transition: border-color 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            --mouse-x: 50%;
+            --mouse-y: 50%;
         }
 
-        /* neon edge glow on hover */
+        /* Эффект светового пятна за курсором внутри карточки */
         .card::before {
             content: '';
             position: absolute;
-            top: -2px; left: -2px; right: -2px; bottom: -2px;
-            border-radius: 18px;
-            background: linear-gradient(135deg, var(--neon-pink), var(--neon-cyan), var(--neon-magenta));
-            z-index: -1;
+            inset: 0;
+            background: radial-gradient(
+                500px circle at var(--mouse-x) var(--mouse-y),
+                rgba(255, 255, 255, 0.085),
+                transparent 45%
+            );
             opacity: 0;
-            transition: opacity 0.4s;
-            filter: blur(6px);
-        }
-        .card:hover::before {
-            opacity: 0.5;
+            transition: opacity 0.35s ease;
+            pointer-events: none;
         }
 
         .card:hover {
-            border-color: var(--neon-pink);
-            box-shadow: 0 0 30px rgba(255, 42, 109, 0.4), 0 0 60px rgba(0, 240, 255, 0.2), inset 0 0 30px rgba(0, 240, 255, 0.05);
+            border-color: var(--border-strong);
+            transform: translateY(-4px);
         }
 
-        .card h2, .card p, .card .btn {
-            transform: translateZ(25px);
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+        }
+
+        .card-index {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            letter-spacing: 0.1em;
+        }
+
+        .card-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            transition: background 0.3s, border-color 0.3s;
+        }
+
+        .card:hover .card-icon {
+            background: rgba(255, 255, 255, 0.09);
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+
+        .card-body {
+            margin-bottom: 36px;
+        }
+
+        .card-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
+            margin-bottom: 8px;
+            display: block;
         }
 
         .card h2 {
-            font-size: 1.4rem;
-            margin-bottom: 20px;
-            text-transform: uppercase;
-            letter-spacing: 3px;
-            color: var(--neon-cyan);
-            text-shadow: 0 0 12px var(--neon-cyan), 0 0 30px rgba(0, 240, 255, 0.4);
-        }
-        .card p {
-            color: #ccc;
-            font-size: 0.95rem;
-            line-height: 1.6;
-            margin-bottom: 30px;
-            flex: 1;
-            text-shadow: 0 0 4px rgba(255,255,255,0.2);
+            font-size: 1.65rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #fff;
+            margin-bottom: 12px;
         }
 
-        /* VICE CITY BUTTON */
-        .btn {
-            display: block;
-            width: 100%;
-            padding: 16px;
-            background: linear-gradient(135deg, var(--neon-pink), var(--neon-magenta));
-            color: #fff;
-            text-decoration: none;
-            font-weight: 900;
-            font-size: 0.95rem;
-            border-radius: 8px;
-            transition: all 0.25s;
-            text-transform: uppercase;
-            letter-spacing: 2px;
+        .card p {
+            color: var(--text-secondary);
+            font-size: 0.94rem;
+            line-height: 1.65;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
             position: relative;
-            overflow: hidden;
-            box-shadow: 0 0 15px rgba(255, 42, 109, 0.5), 0 0 30px rgba(209, 0, 209, 0.3);
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            z-index: 2;
         }
-        .btn::after {
-            content: '';
-            position: absolute;
-            top: 0; left: -100%;
-            width: 100%; height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
-            transition: left 0.5s;
+
+        /* Главная монохромная кнопка */
+        .btn-primary {
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px 22px;
+            background: #ffffff;
+            color: #050505;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.88rem;
+            letter-spacing: 0.04em;
+            border-radius: 12px;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
         }
-        .btn:hover::after { left: 100%; }
-        .btn:hover {
-            background: linear-gradient(135deg, var(--neon-magenta), var(--neon-pink));
-            box-shadow: 0 0 25px var(--neon-pink), 0 0 50px rgba(209, 0, 209, 0.5);
-            transform: scale(1.02);
+
+        .btn-primary svg {
+            transition: transform 0.25s ease;
         }
-        .btn:active { transform: scale(0.98); }
+
+        .btn-primary:hover {
+            background: #e4e4e4;
+            box-shadow: 0 8px 28px rgba(255, 255, 255, 0.14);
+        }
+
+        .btn-primary:hover svg {
+            transform: translate(3px, -3px);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        /* Кнопка копирования ссылки */
+        .btn-copy {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-copy:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--border-strong);
+            color: #ffffff;
+        }
 
         /* --- FOOTER --- */
         footer {
             width: 100%;
-            padding: 40px 20px;
-            text-align: center;
+            max-width: 1160px;
+            margin: 0 auto;
+            padding: 28px 32px 36px;
+            border-top: 1px solid var(--border-subtle);
             display: flex;
-            flex-direction: column;
+            justify-content: space-between;
             align-items: center;
-            gap: 10px;
-            position: relative;
-            z-index: 10;
-        }
-        footer .divider { margin-bottom: 40px; width: 100%; }
-        footer h3 {
-            font-size: 1.1rem;
-            letter-spacing: 4px;
-            margin-bottom: 5px;
-            color: var(--neon-cyan);
-            text-shadow: 0 0 10px var(--neon-cyan);
-        }
-        footer p { color: #aaa; font-size: 0.9rem; letter-spacing: 1px; }
-        footer .copyright {
-            color: #666;
-            font-size: 0.8rem;
-            margin-top: 10px;
-            text-shadow: 0 0 8px rgba(255, 42, 109, 0.4);
+            flex-wrap: wrap;
+            gap: 16px;
         }
 
-        /* --- MOBILE --- */
-        @media (max-width: 768px) {
-            .hero-title { font-size: 3rem; letter-spacing: 4px; }
-            .hero-subtitle { font-size: 0.7rem; letter-spacing: 5px; }
-            .cards-container { flex-direction: column; align-items: center; }
-            .card { width: 100%; max-width: 400px; transform: none !important; }
-            .divider { width: 90%; }
-            .palm-left, .palm-right { display: none; }
+        .footer-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .footer-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            color: #fff;
+        }
+
+        .footer-sep {
+            color: var(--text-muted);
+        }
+
+        .footer-sub {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .copyright {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        /* --- TOAST УВЕДОМЛЕНИЕ --- */
+        #toast {
+            position: fixed;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: #ffffff;
+            color: #050505;
+            padding: 10px 20px;
+            border-radius: 999px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 100;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+        }
+
+        #toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        @keyframes fadeUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* --- АДАПТИВНОСТЬ --- */
+        @media (max-width: 820px) {
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+            header, main, footer {
+                padding-left: 20px;
+                padding-right: 20px;
+            }
+            footer {
+                flex-direction: column;
+                text-align: center;
+            }
         }
     </style>
 </head>
 <body>
 
-    <!-- VICE CITY SUNSET -->
-    <div id="sunset-overlay">
-        <!-- Левая пальма -->
-        <div class="palm palm-left">
-            <svg viewBox="0 0 100 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <!-- Ствол -->
-                <path d="M50 220 Q47 160 52 100 Q55 70 50 40 L48 40 Q53 70 50 100 Q45 160 48 220 Z" fill="#0a0014"/>
-                <!-- Крона: 7 листьев -->
-                <path d="M50 45 Q20 30 0 45 Q22 38 48 48 Z" fill="#0a0014"/>
-                <path d="M50 45 Q25 15 5 5 Q28 18 48 42 Z" fill="#0a0014"/>
-                <path d="M50 45 Q40 5 30 0 Q42 15 48 40 Z" fill="#0a0014"/>
-                <path d="M50 45 Q55 5 65 0 Q58 18 52 40 Z" fill="#0a0014"/>
-                <path d="M50 45 Q70 10 90 5 Q70 22 52 42 Z" fill="#0a0014"/>
-                <path d="M50 45 Q80 25 100 35 Q78 35 52 48 Z" fill="#0a0014"/>
-                <path d="M50 45 Q70 45 95 60 Q72 50 52 50 Z" fill="#0a0014"/>
-                <!-- Кокосы -->
-                <circle cx="46" cy="48" r="3" fill="#0a0014"/>
-                <circle cx="54" cy="50" r="3" fill="#0a0014"/>
-            </svg>
-        </div>
-
-        <!-- Правая пальма -->
-        <div class="palm palm-right">
-            <svg viewBox="0 0 100 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <!-- Ствол (чуть толще) -->
-                <path d="M50 220 Q44 160 50 100 Q53 70 48 40 L52 40 Q57 70 56 100 Q50 160 56 220 Z" fill="#0a0014"/>
-                <!-- Крона -->
-                <path d="M50 45 Q18 28 0 42 Q20 36 48 48 Z" fill="#0a0014"/>
-                <path d="M50 45 Q22 10 2 2 Q26 16 48 42 Z" fill="#0a0014"/>
-                <path d="M50 45 Q38 2 28 0 Q40 14 48 40 Z" fill="#0a0014"/>
-                <path d="M50 45 Q56 0 68 0 Q58 16 52 40 Z" fill="#0a0014"/>
-                <path d="M50 45 Q72 8 94 4 Q72 20 52 42 Z" fill="#0a0014"/>
-                <path d="M50 45 Q82 24 100 34 Q80 34 52 48 Z" fill="#0a0014"/>
-                <path d="M50 45 Q72 46 98 62 Q74 50 52 50 Z" fill="#0a0014"/>
-                <circle cx="45" cy="49" r="3" fill="#0a0014"/>
-                <circle cx="55" cy="51" r="3" fill="#0a0014"/>
-            </svg>
-        </div>
-    </div>
-
-    <!-- SYNTHWAVE GRID -->
-    <div id="vice-grid"><div class="grid-plane"></div></div>
-
-    <!-- Свечение за мышкой (neon) -->
-    <div id="mouse-glow"></div>
-
-    <!-- Экран технических работ -->
-    <div id="maintenance-screen">
-        <h1>ТЕХ. РАБОТЫ</h1>
-        <p>Мы скоро вернемся. Приносим извинения за неудобства.</p>
-    </div>
-
-    <!-- Интерактивный фон (частицы) -->
+    <!-- Монохромные частицы -->
     <div id="canvas-container">
         <canvas id="bg-canvas"></canvas>
     </div>
 
-    <!-- ОСНОВНОЙ КОНТЕНТ -->
+    <!-- Архитектурная сетка и текстура -->
+    <div id="ambient-grid"></div>
+    <div id="noise-layer"></div>
+
+    <!-- Экран технических работ -->
+    <div id="maintenance-screen">
+        <div class="status-code">// SYSTEM STATUS: 503</div>
+        <h1>ТЕХ. РАБОТЫ</h1>
+        <p>Узел временно недоступен. Идёт обновление инфраструктуры GLX Squad.</p>
+    </div>
+
+    <!-- Основной контент -->
     <div id="main-content">
         <header>
-            <img src="logo.png" alt="GLX" class="logo-img" onerror="this.style.display='none'">
-            <div class="logo-text">GLX SQUAD</div>
+            <a href="#" class="brand">
+                <img src="logo.png" alt="GLX" class="logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                <span class="logo-fallback" style="display:none;">GLX</span>
+                <span class="logo-text">GLX SQUAD</span>
+            </a>
+
+            <div class="status-badge">
+                <span class="status-dot"></span>
+                <span>HUB ONLINE</span>
+            </div>
         </header>
 
         <main>
-            <h1 class="hero-title">GLX SQUAD</h1>
-            <div class="hero-subtitle">Хаб СКВАДА</div>
+            <section class="hero">
+                <span class="hero-eyebrow">// ЦЕНТРАЛЬНЫЙ УЗЕЛ ДОСТУПА</span>
+                <h1 class="hero-title">GLX SQUAD</h1>
+                <p class="hero-desc">Единый хаб сообщества. Прямой доступ к внутреннему файловому архиву и официальной группе сквада в Steam.</p>
+            </section>
 
-            <div class="divider"></div>
+            <section class="cards-grid">
+                <!-- Карточка 1: Файлы -->
+                <article class="card spotlight-card">
+                    <div>
+                        <div class="card-header">
+                            <span class="card-index">01 // CLOUD STORAGE</span>
+                            <div class="card-icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <span class="card-tag">Google Drive</span>
+                            <h2>ФАЙЛЫ СКВАДА</h2>
+                            <p>Общее облачное хранилище. Сборки, моды, конфиги, медиа-материалы и внутренние документы GLX-сквада в одном месте.</p>
+                        </div>
+                    </div>
 
-            <div class="cards-container">
-                <!-- Карточка 1 -->
-                <div class="card tilt">
-                    <h2>ФАЙЛЫ</h2>
-                    <p>Ниже находится кнопка. В случае перехода по ней, вы попадете в Google Disk, где будут расположены все файлы GLX-сквада.</p>
-                    <a href="https://drive.google.com/drive/folders/1poZ5j-qI8dC-r7NA6CskbzIjzih-1khW?usp=drive_link" class="btn" target="_blank">Перейти к файлам</a>
-                </div>
+                    <div class="card-actions">
+                        <a href="https://drive.google.com/drive/folders/1poZ5j-qI8dC-r7NA6CskbzIjzih-1khW?usp=drive_link" class="btn-primary" target="_blank" rel="noopener noreferrer">
+                            <span>Открыть Google Disk</span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="7" y1="17" x2="17" y2="7"></line>
+                                <polyline points="7 7 17 7 17 17"></polyline>
+                            </svg>
+                        </a>
+                        <button class="btn-copy" type="button" title="Скопировать ссылку" data-copy="https://drive.google.com/drive/folders/1poZ5j-qI8dC-r7NA6CskbzIjzih-1khW?usp=drive_link">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </article>
 
-                <!-- Карточка 2 -->
-                <div class="card tilt">
-                    <h2>СТИМ</h2>
-                    <p>Ниже находится кнопка. В случае перехода по ней, вы попадете в Steam-группу, где вы можете вступить в стим-группу сквада.</p>
-                    <a href="https://steamcommunity.com/groups/GLXsqd" class="btn" target="_blank">Перейти к стиму</a>
-                </div>
-            </div>
+                <!-- Карточка 2: Steam -->
+                <article class="card spotlight-card">
+                    <div>
+                        <div class="card-header">
+                            <span class="card-index">02 // COMMUNITY</span>
+                            <div class="card-icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="9" cy="7" r="4"></circle>
+                                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <span class="card-tag">Steam Community</span>
+                            <h2>ГРУППА В STEAM</h2>
+                            <p>Официальное представительство сквада в Steam. Вступайте в группу, следите за составом участников и совместными сессиями.</p>
+                        </div>
+                    </div>
+
+                    <div class="card-actions">
+                        <a href="https://steamcommunity.com/groups/GLXsqd" class="btn-primary" target="_blank" rel="noopener noreferrer">
+                            <span>Перейти в Steam</span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="7" y1="17" x2="17" y2="7"></line>
+                                <polyline points="7 7 17 7 17 17"></polyline>
+                            </svg>
+                        </a>
+                        <button class="btn-copy" type="button" title="Скопировать ссылку" data-copy="https://steamcommunity.com/groups/GLXsqd">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </article>
+            </section>
         </main>
 
         <footer>
-            <div class="divider"></div>
-            <h3>GLX SQUAD</h3>
-            <p>Маленький сквад друзей</p>
-            <p class="copyright">© 2026 GLXquad. Копирайт по рофлу.</p>
+            <div class="footer-left">
+                <span class="footer-title">GLX SQUAD</span>
+                <span class="footer-sep">/</span>
+                <span class="footer-sub">Маленький сквад друзей</span>
+            </div>
+            <div class="copyright">© 2026 GLXquad. Копирайт по рофлу.</div>
         </footer>
     </div>
 
+    <!-- Всплывающее уведомление о копировании -->
+    <div id="toast">ССЫЛКА СКОПИРОВАНА</div>
+
     <script>
-        // --- 1. ЛОГИКА ФОНА (Созвездия + neon) ---
+        // 1. Монохромная нейронная сеть на фоне
         const canvas = document.getElementById('bg-canvas');
         const ctx = canvas.getContext('2d');
-        let width, height;
-        let particles = [];
-        const particleCount = 80;
-        const connectionDistance = 150;
-        const mouseConnectionDistance = 200;
+        let width, height, particles = [];
+        const particleCount = window.innerWidth < 768 ? 35 : 65;
+        const connectionDistance = 145;
+        const mouseConnectionDistance = 190;
         let mouse = { x: null, y: null };
 
         function resize() {
@@ -534,12 +690,10 @@
             constructor() {
                 this.x = Math.random() * width;
                 this.y = Math.random() * height;
-                this.vx = (Math.random() - 0.5) * 0.5;
-                this.vy = (Math.random() - 0.5) * 0.5;
-                this.radius = Math.random() * 1.5 + 0.5;
-                // VICE CITY particle colors
-                const colors = ['255, 42, 109', '0, 240, 255', '209, 0, 209', '255, 123, 0'];
-                this.color = colors[Math.floor(Math.random() * colors.length)];
+                this.vx = (Math.random() - 0.5) * 0.35;
+                this.vy = (Math.random() - 0.5) * 0.35;
+                this.radius = Math.random() * 1.4 + 0.4;
+                this.alpha = Math.random() * 0.45 + 0.15;
             }
             update() {
                 this.x += this.vx;
@@ -550,46 +704,49 @@
             draw() {
                 ctx.beginPath();
                 ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-                ctx.fillStyle = `rgba(${this.color}, 0.7)`;
-                ctx.shadowColor = `rgba(${this.color}, 0.8)`;
-                ctx.shadowBlur = 8;
+                ctx.fillStyle = `rgba(255, 255, 255, ${this.alpha})`;
                 ctx.fill();
-                ctx.shadowBlur = 0;
             }
         }
 
-        for (let i = 0; i < particleCount; i++) particles.push(new Particle());
+        for (let i = 0; i < particleCount; i++) {
+            particles.push(new Particle());
+        }
 
         function animate() {
             ctx.clearRect(0, 0, width, height);
             for (let i = 0; i < particles.length; i++) {
                 particles[i].update();
                 particles[i].draw();
+
                 for (let j = i + 1; j < particles.length; j++) {
                     const dx = particles[i].x - particles[j].x;
                     const dy = particles[i].y - particles[j].y;
-                    const distance = Math.sqrt(dx * dx + dy * dy);
-                    if (distance < connectionDistance) {
+                    const dist = Math.hypot(dx, dy);
+
+                    if (dist < connectionDistance) {
+                        const alpha = (1 - dist / connectionDistance) * 0.14;
                         ctx.beginPath();
                         ctx.moveTo(particles[i].x, particles[i].y);
                         ctx.lineTo(particles[j].x, particles[j].y);
-                        const alpha = 1 - distance / connectionDistance;
-                        ctx.strokeStyle = `rgba(0, 240, 255, ${alpha * 0.5})`;
+                        ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
                         ctx.lineWidth = 0.6;
                         ctx.stroke();
                     }
                 }
-                if (mouse.x != null && mouse.y != null) {
+
+                if (mouse.x !== null && mouse.y !== null) {
                     const dx = particles[i].x - mouse.x;
                     const dy = particles[i].y - mouse.y;
-                    const distance = Math.sqrt(dx * dx + dy * dy);
-                    if (distance < mouseConnectionDistance) {
+                    const dist = Math.hypot(dx, dy);
+
+                    if (dist < mouseConnectionDistance) {
+                        const alpha = (1 - dist / mouseConnectionDistance) * 0.32;
                         ctx.beginPath();
                         ctx.moveTo(particles[i].x, particles[i].y);
                         ctx.lineTo(mouse.x, mouse.y);
-                        const alpha = 1 - distance / mouseConnectionDistance;
-                        ctx.strokeStyle = `rgba(255, 42, 109, ${alpha * 0.7})`;
-                        ctx.lineWidth = 0.9;
+                        ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
+                        ctx.lineWidth = 0.8;
                         ctx.stroke();
                     }
                 }
@@ -598,48 +755,42 @@
         }
         animate();
 
-        // --- 2. СВЕЧЕНИЕ ЗА МЫШКОЙ (neon pink/cyan) ---
-        const mouseGlow = document.getElementById('mouse-glow');
-        
         window.addEventListener('mousemove', (e) => {
             mouse.x = e.clientX;
             mouse.y = e.clientY;
-
-            mouseGlow.style.left = `${e.clientX}px`;
-            mouseGlow.style.top = `${e.clientY}px`;
-            mouseGlow.style.opacity = '1';
         });
 
-        // --- 3. 3D НАКЛОН КАРТОЧЕК (TILT) ---
-        const cards = document.querySelectorAll('.tilt');
-        
-        cards.forEach(card => {
+        window.addEventListener('mouseleave', () => {
+            mouse.x = null;
+            mouse.y = null;
+        });
+
+        // 2. Spotlight-подсветка на карточках при наведении
+        document.querySelectorAll('.spotlight-card').forEach(card => {
             card.addEventListener('mousemove', (e) => {
                 const rect = card.getBoundingClientRect();
-                const x = e.clientX - rect.left;
-                const y = e.clientY - rect.top;
-                
-                const centerX = rect.width / 2;
-                const centerY = rect.height / 2;
-                
-                const rotateX = ((y - centerY) / centerY) * -12;
-                const rotateY = ((x - centerX) / centerX) * 12;
-                
-                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.03, 1.03, 1.03)`;
-            });
-            
-            card.addEventListener('mouseleave', () => {
-                card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+                card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+                card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
             });
         });
 
-        // --- 4. EXTRA VICE CITY VIBE: subtle color shift on hero ---
-        const hero = document.querySelector('.hero-title');
-        if (hero) {
-            setInterval(() => {
-                hero.style.filter = `drop-shadow(0 0 15px rgba(255, 42, 109, ${0.5 + Math.random() * 0.4})) drop-shadow(0 0 40px rgba(0, 240, 255, ${0.2 + Math.random() * 0.3}))`;
-            }, 2000);
-        }
+        // 3. Копирование ссылок в буфер обмена
+        const toast = document.getElementById('toast');
+        let toastTimeout;
+
+        document.querySelectorAll('.btn-copy').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const url = btn.getAttribute('data-copy');
+                try {
+                    await navigator.clipboard.writeText(url);
+                    toast.classList.add('show');
+                    clearTimeout(toastTimeout);
+                    toastTimeout = setTimeout(() => toast.classList.remove('show'), 2200);
+                } catch (err) {
+                    console.error('Не удалось скопировать:', err);
+                }
+            });
+        });
     </script>
 </body>
 </html>
