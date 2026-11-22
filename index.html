@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GLX SQUAD // HUB</title>
+    <title>GLX SQUAD</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
 
     <!-- ========================================================= -->
@@ -58,7 +58,6 @@
             flex-direction: column;
             overflow-x: hidden;
             -webkit-font-smoothing: antialiased;
-            selection-background-color: #fff;
         }
 
         ::selection {
@@ -74,7 +73,6 @@
             pointer-events: none;
         }
 
-        /* Тонкая архитектурная сетка с виньеткой */
         #ambient-grid {
             position: fixed;
             inset: 0;
@@ -88,7 +86,6 @@
             -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 35%, transparent 100%);
         }
 
-        /* Кинематографическое зерно */
         #noise-layer {
             position: fixed;
             inset: 0;
@@ -190,35 +187,6 @@
             text-transform: uppercase;
         }
 
-        .status-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 9px;
-            padding: 6px 14px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid var(--border-subtle);
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.72rem;
-            color: var(--text-secondary);
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-        }
-
-        .status-dot {
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: #ffffff;
-            box-shadow: 0 0 10px rgba(255, 255, 255, 0.9);
-            animation: pulseDot 2.4s infinite ease-in-out;
-        }
-
-        @keyframes pulseDot {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.35; transform: scale(0.8); }
-        }
-
         /* --- HERO SECTION --- */
         main {
             width: 100%;
@@ -237,16 +205,6 @@
             opacity: 0;
             transform: translateY(18px);
             animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-
-        .hero-eyebrow {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.78rem;
-            color: var(--text-secondary);
-            letter-spacing: 0.32em;
-            text-transform: uppercase;
-            margin-bottom: 20px;
-            display: inline-block;
         }
 
         .hero-title {
@@ -300,7 +258,6 @@
             --mouse-y: 50%;
         }
 
-        /* Эффект светового пятна за курсором внутри карточки */
         .card::before {
             content: '';
             position: absolute;
@@ -392,7 +349,6 @@
             z-index: 2;
         }
 
-        /* Главная монохромная кнопка */
         .btn-primary {
             flex: 1;
             display: inline-flex;
@@ -427,7 +383,6 @@
             transform: scale(0.98);
         }
 
-        /* Кнопка копирования ссылки */
         .btn-copy {
             width: 48px;
             height: 48px;
@@ -456,6 +411,12 @@
             padding: 28px 32px 36px;
             border-top: 1px solid var(--border-subtle);
             display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .footer-top {
+            display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
@@ -466,6 +427,7 @@
             display: flex;
             align-items: center;
             gap: 14px;
+            flex-wrap: wrap;
         }
 
         .footer-title {
@@ -489,6 +451,32 @@
             font-family: 'JetBrains Mono', monospace;
             font-size: 0.78rem;
             color: var(--text-muted);
+        }
+
+        .footer-support {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .discord-handle {
+            font-family: 'JetBrains Mono', monospace;
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-subtle);
+            padding: 3px 9px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .discord-handle:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: var(--border-strong);
         }
 
         /* --- TOAST УВЕДОМЛЕНИЕ --- */
@@ -533,9 +521,10 @@
                 padding-left: 20px;
                 padding-right: 20px;
             }
-            footer {
+            .footer-top, .footer-support {
                 flex-direction: column;
-                text-align: center;
+                align-items: flex-start;
+                text-align: left;
             }
         }
     </style>
@@ -566,16 +555,10 @@
                 <span class="logo-fallback" style="display:none;">GLX</span>
                 <span class="logo-text">GLX SQUAD</span>
             </a>
-
-            <div class="status-badge">
-                <span class="status-dot"></span>
-                <span>HUB ONLINE</span>
-            </div>
         </header>
 
         <main>
             <section class="hero">
-                <span class="hero-eyebrow">// ЦЕНТРАЛЬНЫЙ УЗЕЛ ДОСТУПА</span>
                 <h1 class="hero-title">GLX SQUAD</h1>
                 <p class="hero-desc">Единый хаб сообщества. Прямой доступ к внутреннему файловому архиву и официальной группе сквада в Steam.</p>
             </section>
@@ -657,17 +640,22 @@
         </main>
 
         <footer>
-            <div class="footer-left">
-                <span class="footer-title">GLX SQUAD</span>
-                <span class="footer-sep">/</span>
-                <span class="footer-sub">Маленький сквад друзей</span>
+            <div class="footer-top">
+                <div class="footer-left">
+                    <span class="footer-title">GLX SQUAD</span>
+                    <span class="footer-sep">/</span>
+                    <span class="footer-sub">Маленький сквад друзей</span>
+                </div>
+                <div class="copyright">© 2026 GLXquad. Копирайт по рофлу.</div>
             </div>
-            <div class="copyright">© 2026 GLXquad. Копирайт по рофлу.</div>
+            <div class="footer-support">
+                <span>За помощью обращайтесь к (Discord): <span class="discord-handle" id="copy-discord" title="Нажмите, чтобы скопировать ник">mrredspy</span></span>
+            </div>
         </footer>
     </div>
 
     <!-- Всплывающее уведомление о копировании -->
-    <div id="toast">ССЫЛКА СКОПИРОВАНА</div>
+    <div id="toast">СКОПИРОВАНО</div>
 
     <script>
         // 1. Монохромная нейронная сеть на фоне
@@ -774,23 +762,40 @@
             });
         });
 
-        // 3. Копирование ссылок в буфер обмена
+        // 3. Копирование ссылок и ника Discord в буфер обмена
         const toast = document.getElementById('toast');
         let toastTimeout;
+
+        function showToast(message) {
+            toast.textContent = message;
+            toast.classList.add('show');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => toast.classList.remove('show'), 2200);
+        }
 
         document.querySelectorAll('.btn-copy').forEach(btn => {
             btn.addEventListener('click', async () => {
                 const url = btn.getAttribute('data-copy');
                 try {
                     await navigator.clipboard.writeText(url);
-                    toast.classList.add('show');
-                    clearTimeout(toastTimeout);
-                    toastTimeout = setTimeout(() => toast.classList.remove('show'), 2200);
+                    showToast('ССЫЛКА СКОПИРОВАНА');
                 } catch (err) {
                     console.error('Не удалось скопировать:', err);
                 }
             });
         });
+
+        const discordCopy = document.getElementById('copy-discord');
+        if (discordCopy) {
+            discordCopy.addEventListener('click', async () => {
+                try {
+                    await navigator.clipboard.writeText('mrredspy');
+                    showToast('НИК MRREDSPY СКОПИРОВАН');
+                } catch (err) {
+                    console.error('Не удалось скопировать:', err);
+                }
+            });
+        }
     </script>
 </body>
 </html>
