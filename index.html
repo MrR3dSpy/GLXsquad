@@ -25,6 +25,7 @@
         html.is-maintenance #main-content,
         html.is-maintenance #canvas-container,
         html.is-maintenance #ambient-grid,
+        html.is-maintenance #frost-glow,
         html.is-maintenance #noise-layer {
             display: none !important;
         }
@@ -33,14 +34,15 @@
         }
 
         :root {
-            --bg-primary: #050505;
-            --bg-elevated: rgba(16, 16, 16, 0.72);
-            --border-subtle: rgba(255, 255, 255, 0.08);
-            --border-strong: rgba(255, 255, 255, 0.22);
-            --text-primary: #ffffff;
-            --text-secondary: #8a8a8a;
-            --text-muted: #4a4a4a;
-            --accent-white: #f5f5f5;
+            --bg-primary: #060b14;
+            --bg-elevated: rgba(13, 23, 38, 0.72);
+            --border-subtle: rgba(186, 230, 253, 0.12);
+            --border-strong: rgba(186, 230, 253, 0.35);
+            --text-primary: #f4f9ff;
+            --text-secondary: #8ea8c3;
+            --text-muted: #4b6582;
+            --accent-ice: #bae6fd;
+            --accent-frost: #7dd3fc;
         }
 
         * {
@@ -51,6 +53,7 @@
 
         body {
             background-color: var(--bg-primary);
+            background-image: radial-gradient(circle at 50% 0%, #0d1d33 0%, #060b14 68%);
             color: var(--text-primary);
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             min-height: 100vh;
@@ -61,26 +64,39 @@
         }
 
         ::selection {
-            background: #ffffff;
-            color: #050505;
+            background: var(--accent-ice);
+            color: #060b14;
         }
 
-        /* --- ФОНОВЫЕ СЛОИ --- */
+        /* --- ФОНОВЫЕ ЗИМНИЕ СЛОИ --- */
+        #frost-glow {
+            position: fixed;
+            top: -180px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 920px;
+            height: 460px;
+            background: radial-gradient(ellipse at center, rgba(125, 211, 252, 0.14) 0%, rgba(56, 189, 248, 0.04) 45%, transparent 72%);
+            z-index: 0;
+            pointer-events: none;
+            filter: blur(24px);
+        }
+
         #canvas-container {
             position: fixed;
             inset: 0;
-            z-index: 0;
+            z-index: 1;
             pointer-events: none;
         }
 
         #ambient-grid {
             position: fixed;
             inset: 0;
-            z-index: 1;
+            z-index: 2;
             pointer-events: none;
             background-image: 
-                linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+                linear-gradient(to right, rgba(186, 230, 253, 0.035) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(186, 230, 253, 0.035) 1px, transparent 1px);
             background-size: 64px 64px;
             mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 35%, transparent 100%);
             -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 35%, transparent 100%);
@@ -89,9 +105,9 @@
         #noise-layer {
             position: fixed;
             inset: 0;
-            z-index: 2;
+            z-index: 3;
             pointer-events: none;
-            opacity: 0.032;
+            opacity: 0.03;
             background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
         }
 
@@ -100,7 +116,7 @@
             display: none;
             position: fixed;
             inset: 0;
-            background: #050505;
+            background: #060b14;
             z-index: 9999;
             flex-direction: column;
             justify-content: center;
@@ -111,7 +127,7 @@
         #maintenance-screen .status-code {
             font-family: 'JetBrains Mono', monospace;
             font-size: 0.85rem;
-            color: var(--text-secondary);
+            color: var(--accent-frost);
             letter-spacing: 0.25em;
             margin-bottom: 16px;
             text-transform: uppercase;
@@ -120,7 +136,7 @@
             font-size: clamp(2.2rem, 6vw, 4.5rem);
             font-weight: 900;
             letter-spacing: -0.03em;
-            color: #fff;
+            color: var(--text-primary);
             margin-bottom: 14px;
         }
         #maintenance-screen p {
@@ -157,19 +173,20 @@
             align-items: center;
             gap: 12px;
             text-decoration: none;
-            color: #fff;
+            color: var(--text-primary);
         }
 
         .logo-img {
             height: 26px;
             width: auto;
-            filter: grayscale(100%) contrast(120%);
+            filter: drop-shadow(0 0 8px rgba(186, 230, 253, 0.3));
         }
 
         .logo-fallback {
             width: 26px;
             height: 26px;
-            border: 1.5px solid #fff;
+            border: 1.5px solid var(--accent-ice);
+            color: var(--accent-ice);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -213,10 +230,11 @@
             letter-spacing: -0.04em;
             line-height: 0.95;
             text-transform: uppercase;
-            background: linear-gradient(180deg, #ffffff 0%, #ffffff 48%, #6e6e6e 100%);
+            background: linear-gradient(180deg, #ffffff 0%, #e0f2fe 52%, #7dd3fc 100%);
             -webkit-background-clip: text;
             background-clip: text;
             -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 10px 30px rgba(125, 211, 252, 0.14));
             margin-bottom: 22px;
         }
 
@@ -229,7 +247,7 @@
             margin: 0 auto;
         }
 
-        /* --- BENTO / SPOTLIGHT CARDS --- */
+        /* --- BENTO / FROST CARDS --- */
         .cards-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -250,10 +268,11 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            box-shadow: inset 0 1px 0 0 rgba(224, 242, 254, 0.12), 0 20px 40px -20px rgba(2, 6, 15, 0.8);
             overflow: hidden;
-            transition: border-color 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: border-color 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
             --mouse-x: 50%;
             --mouse-y: 50%;
         }
@@ -263,8 +282,8 @@
             position: absolute;
             inset: 0;
             background: radial-gradient(
-                500px circle at var(--mouse-x) var(--mouse-y),
-                rgba(255, 255, 255, 0.085),
+                520px circle at var(--mouse-x) var(--mouse-y),
+                rgba(186, 230, 253, 0.12),
                 transparent 45%
             );
             opacity: 0;
@@ -275,6 +294,7 @@
         .card:hover {
             border-color: var(--border-strong);
             transform: translateY(-4px);
+            box-shadow: inset 0 1px 0 0 rgba(224, 242, 254, 0.25), 0 24px 48px -18px rgba(14, 165, 233, 0.16);
         }
 
         .card:hover::before {
@@ -283,34 +303,28 @@
 
         .card-header {
             display: flex;
-            justify-content: space-between;
+            justify-content: flex-end;
             align-items: center;
-            margin-bottom: 28px;
-        }
-
-        .card-index {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.78rem;
-            color: var(--text-muted);
-            letter-spacing: 0.1em;
+            margin-bottom: 20px;
         }
 
         .card-icon {
-            width: 42px;
-            height: 42px;
+            width: 44px;
+            height: 44px;
             border-radius: 12px;
-            background: rgba(255, 255, 255, 0.04);
+            background: rgba(186, 230, 253, 0.06);
             border: 1px solid var(--border-subtle);
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #fff;
-            transition: background 0.3s, border-color 0.3s;
+            color: var(--accent-ice);
+            transition: background 0.3s, border-color 0.3s, transform 0.3s;
         }
 
         .card:hover .card-icon {
-            background: rgba(255, 255, 255, 0.09);
-            border-color: rgba(255, 255, 255, 0.25);
+            background: rgba(186, 230, 253, 0.13);
+            border-color: rgba(186, 230, 253, 0.35);
+            transform: scale(1.04);
         }
 
         .card-body {
@@ -320,7 +334,7 @@
         .card-tag {
             font-family: 'JetBrains Mono', monospace;
             font-size: 0.72rem;
-            color: var(--text-secondary);
+            color: var(--accent-frost);
             text-transform: uppercase;
             letter-spacing: 0.16em;
             margin-bottom: 8px;
@@ -331,7 +345,7 @@
             font-size: 1.65rem;
             font-weight: 800;
             letter-spacing: -0.02em;
-            color: #fff;
+            color: var(--text-primary);
             margin-bottom: 12px;
         }
 
@@ -356,8 +370,8 @@
             justify-content: center;
             gap: 10px;
             padding: 15px 22px;
-            background: #ffffff;
-            color: #050505;
+            background: linear-gradient(180deg, #ffffff 0%, #e0f2fe 100%);
+            color: #060b14;
             text-decoration: none;
             font-weight: 700;
             font-size: 0.88rem;
@@ -371,8 +385,8 @@
         }
 
         .btn-primary:hover {
-            background: #e4e4e4;
-            box-shadow: 0 8px 28px rgba(255, 255, 255, 0.14);
+            background: linear-gradient(180deg, #ffffff 0%, #bae6fd 100%);
+            box-shadow: 0 8px 28px rgba(125, 211, 252, 0.25);
         }
 
         .btn-primary:hover svg {
@@ -387,7 +401,7 @@
             width: 48px;
             height: 48px;
             border-radius: 12px;
-            background: rgba(255, 255, 255, 0.04);
+            background: rgba(186, 230, 253, 0.05);
             border: 1px solid var(--border-subtle);
             color: var(--text-secondary);
             display: inline-flex;
@@ -398,9 +412,9 @@
         }
 
         .btn-copy:hover {
-            background: rgba(255, 255, 255, 0.1);
+            background: rgba(186, 230, 253, 0.14);
             border-color: var(--border-strong);
-            color: #ffffff;
+            color: var(--accent-ice);
         }
 
         /* --- FOOTER --- */
@@ -435,7 +449,7 @@
             font-size: 0.82rem;
             font-weight: 700;
             letter-spacing: 0.15em;
-            color: #fff;
+            color: var(--text-primary);
         }
 
         .footer-sep {
@@ -465,8 +479,8 @@
 
         .discord-handle {
             font-family: 'JetBrains Mono', monospace;
-            color: #ffffff;
-            background: rgba(255, 255, 255, 0.05);
+            color: var(--accent-ice);
+            background: rgba(186, 230, 253, 0.06);
             border: 1px solid var(--border-subtle);
             padding: 3px 9px;
             border-radius: 6px;
@@ -475,7 +489,7 @@
         }
 
         .discord-handle:hover {
-            background: rgba(255, 255, 255, 0.12);
+            background: rgba(186, 230, 253, 0.16);
             border-color: var(--border-strong);
         }
 
@@ -485,8 +499,8 @@
             bottom: 28px;
             left: 50%;
             transform: translateX(-50%) translateY(20px);
-            background: #ffffff;
-            color: #050505;
+            background: #e0f2fe;
+            color: #060b14;
             padding: 10px 20px;
             border-radius: 999px;
             font-family: 'JetBrains Mono', monospace;
@@ -497,7 +511,7 @@
             pointer-events: none;
             transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
             z-index: 100;
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+            box-shadow: 0 12px 32px rgba(2, 12, 27, 0.75);
         }
 
         #toast.show {
@@ -531,7 +545,10 @@
 </head>
 <body>
 
-    <!-- Монохромные частицы -->
+    <!-- Морозное северное сияние сверху -->
+    <div id="frost-glow"></div>
+
+    <!-- Зимний снегопад на фоне -->
     <div id="canvas-container">
         <canvas id="bg-canvas"></canvas>
     </div>
@@ -568,7 +585,6 @@
                 <article class="card spotlight-card">
                     <div>
                         <div class="card-header">
-                            <span class="card-index">01 // CLOUD STORAGE</span>
                             <div class="card-icon">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
@@ -603,7 +619,6 @@
                 <article class="card spotlight-card">
                     <div>
                         <div class="card-header">
-                            <span class="card-index">02 // COMMUNITY</span>
                             <div class="card-icon">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
@@ -658,13 +673,11 @@
     <div id="toast">СКОПИРОВАНО</div>
 
     <script>
-        // 1. Монохромная нейронная сеть на фоне
+        // 1. Зимний снегопад на фоне
         const canvas = document.getElementById('bg-canvas');
         const ctx = canvas.getContext('2d');
-        let width, height, particles = [];
-        const particleCount = window.innerWidth < 768 ? 35 : 65;
-        const connectionDistance = 145;
-        const mouseConnectionDistance = 190;
+        let width, height, snowflakes = [];
+        const flakeCount = window.innerWidth < 768 ? 55 : 115;
         let mouse = { x: null, y: null };
 
         function resize() {
@@ -674,70 +687,60 @@
         window.addEventListener('resize', resize);
         resize();
 
-        class Particle {
-            constructor() {
+        class Snowflake {
+            constructor(initial = false) {
+                this.reset(initial);
+            }
+            reset(initial = false) {
                 this.x = Math.random() * width;
-                this.y = Math.random() * height;
-                this.vx = (Math.random() - 0.5) * 0.35;
-                this.vy = (Math.random() - 0.5) * 0.35;
-                this.radius = Math.random() * 1.4 + 0.4;
-                this.alpha = Math.random() * 0.45 + 0.15;
+                this.y = initial ? Math.random() * height : -10;
+                this.radius = Math.random() * 2.2 + 0.6;
+                this.speedY = Math.random() * 0.75 + 0.25;
+                this.drift = (Math.random() - 0.5) * 0.3;
+                this.swayPhase = Math.random() * Math.PI * 2;
+                this.swaySpeed = Math.random() * 0.015 + 0.005;
+                this.alpha = Math.random() * 0.55 + 0.2;
             }
             update() {
-                this.x += this.vx;
-                this.y += this.vy;
-                if (this.x < 0 || this.x > width) this.vx *= -1;
-                if (this.y < 0 || this.y > height) this.vy *= -1;
+                this.swayPhase += this.swaySpeed;
+                this.y += this.speedY;
+                this.x += this.drift + Math.sin(this.swayPhase) * 0.25;
+
+                // Лёгкий ветерок от курсора
+                if (mouse.x !== null && mouse.y !== null) {
+                    const dx = this.x - mouse.x;
+                    const dy = this.y - mouse.y;
+                    const dist = Math.hypot(dx, dy);
+                    if (dist < 110 && dist > 0) {
+                        const force = (110 - dist) / 110;
+                        this.x += (dx / dist) * force * 1.4;
+                        this.y += (dy / dist) * force * 0.6;
+                    }
+                }
+
+                if (this.y > height + 10) {
+                    this.reset(false);
+                }
+                if (this.x > width + 10) this.x = -10;
+                if (this.x < -10) this.x = width + 10;
             }
             draw() {
                 ctx.beginPath();
                 ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-                ctx.fillStyle = `rgba(255, 255, 255, ${this.alpha})`;
+                ctx.fillStyle = `rgba(224, 242, 254, ${this.alpha})`;
                 ctx.fill();
             }
         }
 
-        for (let i = 0; i < particleCount; i++) {
-            particles.push(new Particle());
+        for (let i = 0; i < flakeCount; i++) {
+            snowflakes.push(new Snowflake(true));
         }
 
         function animate() {
             ctx.clearRect(0, 0, width, height);
-            for (let i = 0; i < particles.length; i++) {
-                particles[i].update();
-                particles[i].draw();
-
-                for (let j = i + 1; j < particles.length; j++) {
-                    const dx = particles[i].x - particles[j].x;
-                    const dy = particles[i].y - particles[j].y;
-                    const dist = Math.hypot(dx, dy);
-
-                    if (dist < connectionDistance) {
-                        const alpha = (1 - dist / connectionDistance) * 0.14;
-                        ctx.beginPath();
-                        ctx.moveTo(particles[i].x, particles[i].y);
-                        ctx.lineTo(particles[j].x, particles[j].y);
-                        ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
-                        ctx.lineWidth = 0.6;
-                        ctx.stroke();
-                    }
-                }
-
-                if (mouse.x !== null && mouse.y !== null) {
-                    const dx = particles[i].x - mouse.x;
-                    const dy = particles[i].y - mouse.y;
-                    const dist = Math.hypot(dx, dy);
-
-                    if (dist < mouseConnectionDistance) {
-                        const alpha = (1 - dist / mouseConnectionDistance) * 0.32;
-                        ctx.beginPath();
-                        ctx.moveTo(particles[i].x, particles[i].y);
-                        ctx.lineTo(mouse.x, mouse.y);
-                        ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
-                        ctx.lineWidth = 0.8;
-                        ctx.stroke();
-                    }
-                }
+            for (let i = 0; i < snowflakes.length; i++) {
+                snowflakes[i].update();
+                snowflakes[i].draw();
             }
             requestAnimationFrame(animate);
         }
@@ -753,7 +756,7 @@
             mouse.y = null;
         });
 
-        // 2. Spotlight-подсветка на карточках при наведении
+        // 2. Морозная spotlight-подсветка на карточках при наведении
         document.querySelectorAll('.spotlight-card').forEach(card => {
             card.addEventListener('mousemove', (e) => {
                 const rect = card.getBoundingClientRect();
